@@ -10,92 +10,111 @@ use App\Models\Supplier;
 use App\Models\StorageLocation;
 use App\Models\Product;
 use App\Models\InventoryMovement;
-use Illuminate\Support\Facades\DB;
 
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        // Se o admin já existe, assume que o seed inicial já foi aplicado
+        if (User::where('email', 'admin@senai.br')->exists()) {
+            $this->command->info('ℹ️  Seed inicial já aplicado anteriormente. Pulando...');
+            return;
+        }
+
         // ── 1. USERS ──────────────────────────────────────────────────────────
-        $admin = User::create([
-            'name'     => 'Administrador Geral',
-            'email'    => 'admin@senai.br',
-            'password' => Hash::make('admin123'),
-            'role'     => 'admin',
-            'phone'    => '(11) 3321-5000',
-            'ativo'    => true,
-        ]);
+        $admin = User::firstOrCreate(
+            ['email' => 'admin@senai.br'],
+            [
+                'name'     => 'Administrador Geral',
+                'password' => Hash::make('admin123'),
+                'role'     => 'admin',
+                'phone'    => '(11) 3321-5000',
+                'ativo'    => true,
+            ]
+        );
 
-        $op1 = User::create([
-            'name'     => 'Carlos Oliveira',
-            'email'    => 'carlos.oliveira@senai.br',
-            'password' => Hash::make('operador123'),
-            'role'     => 'operador',
-            'phone'    => '(11) 3321-5010',
-            'ativo'    => true,
-        ]);
+        $op1 = User::firstOrCreate(
+            ['email' => 'carlos.oliveira@senai.br'],
+            [
+                'name'     => 'Carlos Oliveira',
+                'password' => Hash::make('operador123'),
+                'role'     => 'operador',
+                'phone'    => '(11) 3321-5010',
+                'ativo'    => true,
+            ]
+        );
 
-        $op2 = User::create([
-            'name'     => 'Fernanda Lima',
-            'email'    => 'fernanda.lima@senai.br',
-            'password' => Hash::make('operador123'),
-            'role'     => 'operador',
-            'phone'    => '(11) 3321-5011',
-            'ativo'    => true,
-        ]);
+        $op2 = User::firstOrCreate(
+            ['email' => 'fernanda.lima@senai.br'],
+            [
+                'name'     => 'Fernanda Lima',
+                'password' => Hash::make('operador123'),
+                'role'     => 'operador',
+                'phone'    => '(11) 3321-5011',
+                'ativo'    => true,
+            ]
+        );
 
         // ── 2. CATEGORIES ─────────────────────────────────────────────────────
-        $catEletrica   = Category::create(['nome' => 'Elétrica e Eletrônica',     'descricao' => 'Componentes elétricos, cabos, tomadas, relés e equipamentos eletrônicos.', 'cor' => '#f59e0b']);
-        $catMecanica   = Category::create(['nome' => 'Mecânica e Ferramentas',     'descricao' => 'Ferramentas manuais, pneumáticas e peças mecânicas em geral.',              'cor' => '#6366f1']);
-        $catEPI        = Category::create(['nome' => 'EPI e Segurança',            'descricao' => 'Equipamentos de proteção individual e coletiva.',                            'cor' => '#ef4444']);
-        $catInformatica = Category::create(['nome' => 'Informática e Periféricos', 'descricao' => 'Computadores, periféricos, cabos e acessórios de informática.',             'cor' => '#0081fc']);
-        $catLimpeza    = Category::create(['nome' => 'Limpeza e Higiene',          'descricao' => 'Produtos de limpeza, descartáveis e materiais de higienização.',             'cor' => '#10b981']);
-        $catEscritorio = Category::create(['nome' => 'Papelaria e Escritório',     'descricao' => 'Material de escritório, papelaria, cartuchos e impressão.',                 'cor' => '#8b5cf6']);
+        $catEletrica    = Category::firstOrCreate(['nome' => 'Elétrica e Eletrônica'],     ['descricao' => 'Componentes elétricos, cabos, tomadas, relés e equipamentos eletrônicos.', 'cor' => '#f59e0b']);
+        $catMecanica    = Category::firstOrCreate(['nome' => 'Mecânica e Ferramentas'],     ['descricao' => 'Ferramentas manuais, pneumáticas e peças mecânicas em geral.',              'cor' => '#6366f1']);
+        $catEPI         = Category::firstOrCreate(['nome' => 'EPI e Segurança'],            ['descricao' => 'Equipamentos de proteção individual e coletiva.',                            'cor' => '#ef4444']);
+        $catInformatica = Category::firstOrCreate(['nome' => 'Informática e Periféricos'], ['descricao' => 'Computadores, periféricos, cabos e acessórios de informática.',             'cor' => '#0081fc']);
+        $catLimpeza     = Category::firstOrCreate(['nome' => 'Limpeza e Higiene'],          ['descricao' => 'Produtos de limpeza, descartáveis e materiais de higienização.',             'cor' => '#10b981']);
+        $catEscritorio  = Category::firstOrCreate(['nome' => 'Papelaria e Escritório'],     ['descricao' => 'Material de escritório, papelaria, cartuchos e impressão.',                 'cor' => '#8b5cf6']);
 
         // ── 3. SUPPLIERS ──────────────────────────────────────────────────────
-        $sup1 = Supplier::create([
-            'nome'     => 'Distribuidora Elétrica São Paulo Ltda.',
-            'cnpj'     => '12.345.678/0001-90',
-            'email'    => 'vendas@desao.com.br',
-            'telefone' => '(11) 3333-4444',
-            'contato'  => 'Roberto Mendes',
-            'endereco' => 'Rua das Indústrias, 450 - Santo André/SP',
-        ]);
+        $sup1 = Supplier::firstOrCreate(
+            ['cnpj' => '12.345.678/0001-90'],
+            [
+                'nome'     => 'Distribuidora Elétrica São Paulo Ltda.',
+                'email'    => 'vendas@desao.com.br',
+                'telefone' => '(11) 3333-4444',
+                'contato'  => 'Roberto Mendes',
+                'endereco' => 'Rua das Indústrias, 450 - Santo André/SP',
+            ]
+        );
 
-        $sup2 = Supplier::create([
-            'nome'     => 'Ferramentas e Máquinas Brasil S.A.',
-            'cnpj'     => '98.765.432/0001-11',
-            'email'    => 'pedidos@fmb.ind.br',
-            'telefone' => '(11) 4567-8900',
-            'contato'  => 'Ana Cristina',
-            'endereco' => 'Av. Industrial, 1200 - São Bernardo do Campo/SP',
-        ]);
+        $sup2 = Supplier::firstOrCreate(
+            ['cnpj' => '98.765.432/0001-11'],
+            [
+                'nome'     => 'Ferramentas e Máquinas Brasil S.A.',
+                'email'    => 'pedidos@fmb.ind.br',
+                'telefone' => '(11) 4567-8900',
+                'contato'  => 'Ana Cristina',
+                'endereco' => 'Av. Industrial, 1200 - São Bernardo do Campo/SP',
+            ]
+        );
 
-        $sup3 = Supplier::create([
-            'nome'     => 'EPI Segurança do Trabalho',
-            'cnpj'     => '55.444.333/0001-22',
-            'email'    => 'comercial@episeg.com.br',
-            'telefone' => '(11) 2222-9999',
-            'contato'  => 'Marcos Ferreira',
-            'endereco' => 'Rua da Proteção, 88 - Osasco/SP',
-        ]);
+        $sup3 = Supplier::firstOrCreate(
+            ['cnpj' => '55.444.333/0001-22'],
+            [
+                'nome'     => 'EPI Segurança do Trabalho',
+                'email'    => 'comercial@episeg.com.br',
+                'telefone' => '(11) 2222-9999',
+                'contato'  => 'Marcos Ferreira',
+                'endereco' => 'Rua da Proteção, 88 - Osasco/SP',
+            ]
+        );
 
-        $sup4 = Supplier::create([
-            'nome'     => 'TechBrasil Informática',
-            'cnpj'     => '33.222.111/0001-44',
-            'email'    => 'compras@techbrasil.com.br',
-            'telefone' => '(11) 5555-0000',
-            'contato'  => 'Juliana Souza',
-            'endereco' => 'Av. Paulista, 1578, cj 308 - São Paulo/SP',
-        ]);
+        $sup4 = Supplier::firstOrCreate(
+            ['cnpj' => '33.222.111/0001-44'],
+            [
+                'nome'     => 'TechBrasil Informática',
+                'email'    => 'compras@techbrasil.com.br',
+                'telefone' => '(11) 5555-0000',
+                'contato'  => 'Juliana Souza',
+                'endereco' => 'Av. Paulista, 1578, cj 308 - São Paulo/SP',
+            ]
+        );
 
         // ── 4. STORAGE LOCATIONS ──────────────────────────────────────────────
-        $locA1 = StorageLocation::create(['nome' => 'Galpão A - Prateleira 01', 'codigo' => 'GA-PR-01', 'tipo' => 'prateleira', 'descricao' => 'Prateleira de componentes elétricos']);
-        $locA2 = StorageLocation::create(['nome' => 'Galpão A - Prateleira 02', 'codigo' => 'GA-PR-02', 'tipo' => 'prateleira', 'descricao' => 'Prateleira de ferramentas manuais']);
-        $locB1 = StorageLocation::create(['nome' => 'Galpão B - Armário 01',   'codigo' => 'GB-AR-01', 'tipo' => 'armario',   'descricao' => 'Armário de EPIs']);
-        $locB2 = StorageLocation::create(['nome' => 'Galpão B - Prateleira 01', 'codigo' => 'GB-PR-01', 'tipo' => 'prateleira', 'descricao' => 'Prateleira de informática']);
-        $locC1 = StorageLocation::create(['nome' => 'Sala de Suprimentos',      'codigo' => 'SS-01',    'tipo' => 'sala',       'descricao' => 'Sala para itens de limpeza e escritório']);
-        $locExt = StorageLocation::create(['nome' => 'Depósito Externo',         'codigo' => 'DEP-EXT',  'tipo' => 'externo',    'descricao' => 'Depósito externo para grandes volumes']);
+        $locA1  = StorageLocation::firstOrCreate(['codigo' => 'GA-PR-01'], ['nome' => 'Galpão A - Prateleira 01', 'tipo' => 'prateleira', 'descricao' => 'Prateleira de componentes elétricos']);
+        $locA2  = StorageLocation::firstOrCreate(['codigo' => 'GA-PR-02'], ['nome' => 'Galpão A - Prateleira 02', 'tipo' => 'prateleira', 'descricao' => 'Prateleira de ferramentas manuais']);
+        $locB1  = StorageLocation::firstOrCreate(['codigo' => 'GB-AR-01'], ['nome' => 'Galpão B - Armário 01',   'tipo' => 'armario',   'descricao' => 'Armário de EPIs']);
+        $locB2  = StorageLocation::firstOrCreate(['codigo' => 'GB-PR-01'], ['nome' => 'Galpão B - Prateleira 01', 'tipo' => 'prateleira', 'descricao' => 'Prateleira de informática']);
+        $locC1  = StorageLocation::firstOrCreate(['codigo' => 'SS-01'],    ['nome' => 'Sala de Suprimentos',      'tipo' => 'sala',       'descricao' => 'Sala para itens de limpeza e escritório']);
+        $locExt = StorageLocation::firstOrCreate(['codigo' => 'DEP-EXT'],  ['nome' => 'Depósito Externo',         'tipo' => 'externo',    'descricao' => 'Depósito externo para grandes volumes']);
 
         // ── 5. PRODUCTS ───────────────────────────────────────────────────────
         $products = [
@@ -267,71 +286,75 @@ class DatabaseSeeder extends Seeder
 
         $createdProducts = [];
         foreach ($products as $p) {
-            $createdProducts[] = Product::create($p);
+            $createdProducts[] = Product::firstOrCreate(
+                ['codigo' => $p['codigo']],
+                $p
+            );
         }
 
         // ── 6. INITIAL INVENTORY MOVEMENTS ───────────────────────────────────
-        // Record opening stock entries for all products (admin user)
         foreach ($createdProducts as $product) {
-            InventoryMovement::create([
-                'product_id'          => $product->id,
-                'user_id'             => $admin->id,
-                'tipo'                => 'entrada',
-                'quantidade'          => $product->estoque_atual,
-                'estoque_antes'       => 0,
-                'estoque_depois'      => $product->estoque_atual,
-                'motivo'              => 'Estoque inicial — abertura do sistema',
-                'documento'           => 'INIT-' . str_pad($product->id, 4, '0', STR_PAD_LEFT),
-                'storage_location_id' => $product->storage_location_id,
-                'preco_unitario'      => $product->preco_custo,
-            ]);
+            $doc = 'INIT-' . str_pad($product->id, 4, '0', STR_PAD_LEFT);
+            InventoryMovement::firstOrCreate(
+                ['documento' => $doc],
+                [
+                    'product_id'          => $product->id,
+                    'user_id'             => $admin->id,
+                    'tipo'                => 'entrada',
+                    'quantidade'          => $product->estoque_atual,
+                    'estoque_antes'       => 0,
+                    'estoque_depois'      => $product->estoque_atual,
+                    'motivo'              => 'Estoque inicial — abertura do sistema',
+                    'storage_location_id' => $product->storage_location_id,
+                    'preco_unitario'      => $product->preco_custo,
+                ]
+            );
         }
 
-        // Extra realistic movements by operators
-        $disjuntor    = $createdProducts[1]; // ELE-002 - critical stock
-        $capacete     = $createdProducts[7]; // EPI-001 - critical stock
-        $alcool       = $createdProducts[13]; // LMP-002 - critical stock
-        $cabo         = $createdProducts[0]; // ELE-001
+        $disjuntor = $createdProducts[1];
+        $capacete  = $createdProducts[7];
+        $cabo      = $createdProducts[0];
 
-        // Saída: operador retira 2 capacetes para uso em obra
-        // Convention: saída quantities are stored as negative integers.
-        // This ensures estoque_antes + quantidade = estoque_depois universally.
-        InventoryMovement::create([
-            'product_id'          => $capacete->id,
-            'user_id'             => $op1->id,
-            'tipo'                => 'saida',
-            'quantidade'          => -2,
-            'estoque_antes'       => $capacete->estoque_atual + 2,
-            'estoque_depois'      => $capacete->estoque_atual,
-            'motivo'              => 'Retirada para uso na área de construção — bloco C',
-            'documento'           => 'OS-2024-0892',
-            'storage_location_id' => $locB1->id,
-        ]);
+        InventoryMovement::firstOrCreate(
+            ['documento' => 'OS-2024-0892'],
+            [
+                'product_id'          => $capacete->id,
+                'user_id'             => $op1->id,
+                'tipo'                => 'saida',
+                'quantidade'          => -2,
+                'estoque_antes'       => $capacete->estoque_atual + 2,
+                'estoque_depois'      => $capacete->estoque_atual,
+                'motivo'              => 'Retirada para uso na área de construção — bloco C',
+                'storage_location_id' => $locB1->id,
+            ]
+        );
 
-        // Saída: Fernanda retira 3 rolos de cabo elétrico
-        InventoryMovement::create([
-            'product_id'          => $cabo->id,
-            'user_id'             => $op2->id,
-            'tipo'                => 'saida',
-            'quantidade'          => -3,
-            'estoque_antes'       => $cabo->estoque_atual + 3,
-            'estoque_depois'      => $cabo->estoque_atual,
-            'motivo'              => 'Instalação elétrica — laboratório de automação',
-            'documento'           => 'OS-2024-0899',
-            'storage_location_id' => $locA1->id,
-        ]);
+        InventoryMovement::firstOrCreate(
+            ['documento' => 'OS-2024-0899'],
+            [
+                'product_id'          => $cabo->id,
+                'user_id'             => $op2->id,
+                'tipo'                => 'saida',
+                'quantidade'          => -3,
+                'estoque_antes'       => $cabo->estoque_atual + 3,
+                'estoque_depois'      => $cabo->estoque_atual,
+                'motivo'              => 'Instalação elétrica — laboratório de automação',
+                'storage_location_id' => $locA1->id,
+            ]
+        );
 
-        // Ajuste: disjuntores saiu mais do que o registrado — ajuste de inventário
-        InventoryMovement::create([
-            'product_id'     => $disjuntor->id,
-            'user_id'        => $admin->id,
-            'tipo'           => 'ajuste',
-            'quantidade'     => -2,
-            'estoque_antes'  => 5,
-            'estoque_depois' => 3,
-            'motivo'         => 'Ajuste após contagem física — 2 unidades danificadas',
-            'documento'      => 'AJUSTE-001',
-        ]);
+        InventoryMovement::firstOrCreate(
+            ['documento' => 'AJUSTE-001'],
+            [
+                'product_id'     => $disjuntor->id,
+                'user_id'        => $admin->id,
+                'tipo'           => 'ajuste',
+                'quantidade'     => -2,
+                'estoque_antes'  => 5,
+                'estoque_depois' => 3,
+                'motivo'         => 'Ajuste após contagem física — 2 unidades danificadas',
+            ]
+        );
 
         $this->command->info('✅  Seeder concluído com sucesso!');
         $this->command->info('    Admin (Administrador Geral): admin@senai.br / admin123');
